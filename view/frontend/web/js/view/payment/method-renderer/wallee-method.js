@@ -58,7 +58,7 @@ define([
                 //until the user selects the payment method by clicking on the icon.
                 //These lines allow to trigger the iframe to show it by default if there is only one payment method active.
                 if (methods !== null && methods.length === 1) {
-                    this.checkoutHandler.updateAddresses(this._super.bind(this));
+                    this.checkoutHandler.updateAddresses(this.createMessagesComponent.bind(this));
                 }
 
                 //Every time the checkout page is initialised/refreshed
@@ -72,11 +72,11 @@ define([
                 //iframe creations and mount a duplicate iframe.
                 if (methods !== null && methods.length > 1) {
                     let _this = this;
-                    let _super = this._super;
+                    let refreshMessages = this.createMessagesComponent;
                     let checkboxId = this.getCode();
                     let checkoutHandler = this.checkoutHandler;
                     var updateAddressesCallback = function () {
-                        checkoutHandler.updateAddresses(_super.bind(_this));
+                        checkoutHandler.updateAddresses(refreshMessages.bind(_this));
                     };
                     let intervalId = setInterval(function () {
                         // stop loader when frame will be loaded
@@ -89,6 +89,18 @@ define([
                     }, 100);
                 }
             }
+        },
+
+        createMessagesComponent: function () {
+            var childComponents = this.elems() || [];
+
+            childComponents.forEach(function (component) {
+                if (component.displayArea === 'messages') {
+                    component.destroy();
+                }
+            });
+
+            return this._super();
         },
 
         getFormId: function () {
